@@ -1,0 +1,30 @@
+# Dependencias y archivos generados
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Configuracion privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Exportaciones locales de la base de datos
+/Escuela.*.json
+*.bson
+*.metadata.json
+
+# Respaldos locales
+/.backups/
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.local
