@@ -4,6 +4,12 @@ import Cookies from 'js-cookie';
 
 const AuthContext = createContext();
 
+const authErrorMessages = (error, fallback) => {
+    const data = error.response?.data;
+    if (Array.isArray(data)) return data;
+    return [data?.message || fallback];
+};
+
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) throw new Error("useAuth must be used within an AuthProvider");
@@ -25,7 +31,7 @@ export const AuthProvider = ({ children }) => {
             setUser(res.data);
             setIsAuthenticated(true);
         } catch (error) {
-            setErrors(error.response?.data || ['Error al registrarse.']);
+            setErrors(authErrorMessages(error, 'Error al registrarse.'));
         }
     };
 
@@ -37,7 +43,7 @@ export const AuthProvider = ({ children }) => {
             setUser(res.data); // Asegúrate de que res.data incluya el rol
             setIsAuthenticated(true);
         } catch (error) {
-            setErrors(error.response?.data || ['Error al iniciar sesión.']);
+            setErrors(authErrorMessages(error, 'Error al iniciar sesión.'));
         }
     };
 
