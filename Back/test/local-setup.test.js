@@ -85,3 +85,20 @@ test("la configuración rechaza un TOKEN_SECRET vacío", () => {
     env: { ...process.env, TOKEN_SECRET: "" }, stdio: "pipe",
   }), (error) => error.status !== 0 && error.stderr.toString().includes("TOKEN_SECRET"));
 });
+
+test("las credenciales compartidas de prueba se rechazan en producción y con MongoDB remoto", () => {
+  const configUrl = new URL("../src/config.js", import.meta.url).href;
+  for (const overrides of [
+    { NODE_ENV: "production", MONGO_URI: "mongodb://127.0.0.1:27017/Escuela" },
+    { NODE_ENV: "development", MONGO_URI: "mongodb://database.example.test/Escuela" },
+  ]) {
+    assert.throws(() => execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(configUrl)})`], {
+      env: {
+        ...process.env,
+        ...overrides,
+        BOOTSTRAP_ADMIN_EMAIL: "admin@local.test",
+        BOOTSTRAP_ADMIN_PASSWORD: "AdminLocal123!",
+      }, stdio: "pipe",
+    }), (error) => error.status !== 0 && error.stderr.toString().includes("solo se permite con MongoDB local"));
+  }
+});

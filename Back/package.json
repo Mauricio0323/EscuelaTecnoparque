@@ -5,7 +5,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --test test/local-setup.test.js",
+    "predev": "node ../scripts/prepare-local.mjs back",
+    "test": "node --test test/local-setup.test.js ../scripts/prepare-local.test.mjs",
     "dev": "nodemon src/index.js",
     "start": "node src/index.js"
   },

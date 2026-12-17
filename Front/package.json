@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node ../scripts/prepare-local.mjs front",
     "test": "node --test test/storage.test.js",
     "dev": "vite",
     "start": "vite preview --host 0.0.0.0 --port 4173",

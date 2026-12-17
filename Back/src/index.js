@@ -5,7 +5,7 @@
 import app from "./app.js";
 import { connectDB } from "./db.js";
 import { createDefaultUser } from "./libs/createDefaultUser.js";
-import { PORT } from "./config.js";
+import { PORT, HOST } from "./config.js";
 
 /**
  * Función principal asíncrona para inicializar la aplicación.
@@ -21,7 +21,7 @@ async function main() {
     await createDefaultUser();
 
     // Inicia el servidor Express en el puerto configurado.
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, HOST, () => {
       console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
       console.log(`Fecha de inicio: ${new Date().toLocaleString("es-CO")}`);
     });

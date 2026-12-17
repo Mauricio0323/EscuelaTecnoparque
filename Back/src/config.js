@@ -14,6 +14,7 @@ dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet:
  * @type {number}
  */
 export const PORT = Number(process.env.PORT || 5000);
+export const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "localhost");
 
 /**
  * URI de conexión a MongoDB
@@ -35,6 +36,13 @@ export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 export const BOOTSTRAP_ADMIN_EMAIL = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim();
 export const BOOTSTRAP_ADMIN_USERNAME = process.env.BOOTSTRAP_ADMIN_USERNAME?.trim() || "admin";
 export const BOOTSTRAP_ADMIN_PASSWORD = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+
+if (BOOTSTRAP_ADMIN_EMAIL === "admin@local.test" && BOOTSTRAP_ADMIN_PASSWORD === "AdminLocal123!") {
+  const localMongo = /^mongodb:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\//.test(MONGO_URI);
+  if (process.env.NODE_ENV === "production" || !localMongo) {
+    throw new Error("La cuenta de prueba compartida solo se permite con MongoDB local en desarrollo.");
+  }
+}
 
 /**
  * Validación de variables de entorno críticas
