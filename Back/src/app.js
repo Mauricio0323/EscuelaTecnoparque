@@ -6,12 +6,13 @@ import tasksRoutes from './routes/tasks.routes.js'
 import peopleRoutes from './routes/people.routes.js'
 import testsRoutes from './routes/tests.routes.js'
 import cors from 'cors'
+import { CLIENT_ORIGIN } from './config.js'
 
 
 const app = express();
 
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: CLIENT_ORIGIN,
     credentials: true
 }));
 app.use(morgan('dev'));

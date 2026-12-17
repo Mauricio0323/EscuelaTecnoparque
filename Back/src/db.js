@@ -1,13 +1,7 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
+import { MONGODB_URI } from './config.js';
 
 export const connectDB = async () => {
-    try{
-
-        mongoose.connect('mongodb://localhost/Escuela')
-    console.log("Base de datos Connected")
-    } catch(error){
-
-        console.log(error)
-    }
-
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+    console.log('Base de datos conectada:', mongoose.connection.name);
 };
