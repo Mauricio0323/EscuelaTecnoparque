@@ -1,4 +1,8 @@
-@tailwind base;
+/*
+  index.css: Estilos globales de la aplicación
+  - Incluye las directivas de Tailwind para base, componentes y utilidades
+  - Define estilos globales para el body
+*/@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -6,4 +10,17 @@ body {
 
     background: white;
     color: white;
+}
+.avoid-page-break {
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid; /* Para navegadores basados en Webkit (ej. Chrome) */
+    break-inside: avoid;
+}
+
+.pdf-break-avoid {
+  /* Propiedad CSS estándar para evitar saltos de página dentro de un elemento */
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  /* El !important asegura que anule cualquier otra regla de estilo */
+  display: block;
 }

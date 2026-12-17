@@ -1,11 +1,20 @@
-import { createContext, useContext, useState } from "react";
-import { createPeopleRequest, getPeoplesRequest, deletePeopleRequest, getPeopleByDocNumberRequest, getPeopleRequest, updatePeopleRequest } from "../api/people.js";
+import { createContext, useContext, useState, useCallback } from "react";
+import PropTypes from "prop-types";
+import {
+  createPeopleRequest,
+  getPeoplesRequest,
+  deletePeopleRequest,
+  getPeopleByDocNumberRequest,
+  getPeopleRequest,
+  updatePeopleRequest,
+} from "../api/people.js";
 
 const PeopleContext = createContext();
 
 export const usePeoples = () => {
   const context = useContext(PeopleContext);
-  if (!context) throw new Error("usePeoples must be used within a PeopleProvider");
+  if (!context)
+    throw new Error("usePeoples must be used within a PeopleProvider");
   return context;
 };
 
@@ -14,52 +23,58 @@ export function PeopleProvider({ children }) {
   const [filteredPeople, setFilteredPeople] = useState([]);
   const [error, setError] = useState({});
 
-  const getPeoples = async () => {
+  const getPeoples = useCallback(async () => {
     try {
       const res = await getPeoplesRequest();
       setPeoples(res.data);
     } catch (err) {
-      console.error('Error fetching people:', err);
-      setError('Error fetching people');
+      console.error("Error fetching people:", err);
+      setError("Error fetching people");
     }
-  };
+  }, []);
 
-  const getPeople = async (id) => {
+  const getPeople = useCallback(async (id) => {
     try {
       const response = await getPeopleRequest(id);
       return response.data;
     } catch (error) {
-      console.error('Error fetching person:', error);
-      setError('Error fetching person');
+      console.error("Error fetching person:", error);
+      setError("Error fetching person");
     }
-  };
+  }, []);
 
-  const createPeoples = async (form) => {
+  const createPeoples = useCallback(async (form) => {
     try {
       const result = await createPeopleRequest(form);
       if (result.error) {
         setError({ formError: result.error });
-        return false;
+        throw new Error(result.error); //  Lanzar error
       }
-      setError({}); // Limpia errores previos en caso de éxito
-      return true;
+      setError({});
+      return result; // Retornar los datos
     } catch (error) {
-      setError({ formError: 'Error desconocido al crear persona.' });
-      return false;
+      const errorMessage =
+        error.response?.data?.message || error.message || "Error desconocido";
+      setError({ formError: errorMessage });
+      throw error; // Re-lanzar el error
     }
-  };
+  }, []);
 
-  const deletePeople = async (id) => {
-    try {
-      const res = await deletePeopleRequest(id);
-      if (res.status === 200) setPeoples(peoples.filter((people) => people._id !== id));
-    } catch (error) {
-      console.error('Error deleting person:', error);
-      setError('Error deleting person');
-    }
-  };
+  const deletePeople = useCallback(
+    async (id) => {
+      try {
+        const res = await deletePeopleRequest(id);
+        if (res.status === 200)
+          setPeoples(peoples.filter((people) => people._id !== id));
+      } catch (error) {
+        console.error("Error deleting person:", error);
+        setError("Error deleting person");
+      }
+    },
+    [peoples]
+  ); // Dependencia: peoples para filtrar correctamente
 
-  const getPeopleByDocNumber = async (docnumber) => {
+  const getPeopleByDocNumber = useCallback(async (docnumber) => {
     try {
       const res = await getPeopleByDocNumberRequest(docnumber);
       if (res.data.length > 0) {
@@ -68,18 +83,22 @@ export function PeopleProvider({ children }) {
         setFilteredPeople([]);
       }
     } catch (error) {
-      console.error('Error fetching people by document number:', error);
+      console.error("Error fetching people by document number:", error);
       setFilteredPeople([]);
     }
-  };
+  }, []);
 
+  const searchPeople = useCallback(
+    (docnumber) => {
+      const results = peoples.filter((person) =>
+        person.docnumber.includes(docnumber)
+      );
+      setFilteredPeople(results);
+    },
+    [peoples]
+  ); // Dependencia: peoples para filtrar correctamente
 
-  const searchPeople = (docnumber) => {
-    const results = peoples.filter(person => person.docnumber.includes(docnumber));
-    setFilteredPeople(results);
-  };
-
-  const updatePeople = async (id, data) => {
+  const updatePeople = useCallback(async (id, data) => {
     try {
       const response = await updatePeopleRequest(id, data);
       setPeoples((prevPeople) =>
@@ -87,10 +106,11 @@ export function PeopleProvider({ children }) {
       );
       return true;
     } catch (err) {
-      setError({ updateError: 'Error updating people' });
+      setError({ updateError: "Error updating people" });
       return false;
     }
-  };
+  }, []);
+
   return (
     <PeopleContext.Provider
       value={{
@@ -104,12 +124,14 @@ export function PeopleProvider({ children }) {
         updatePeople,
         getPeopleByDocNumber,
         searchPeople,
-        setError // Provide a way to clear the error
+        setError, // Provide a way to clear the error
       }}
     >
       {children}
     </PeopleContext.Provider>
   );
 }
+
+PeopleProvider.propTypes = { children: PropTypes.node.isRequired };
 
 export default PeopleContext;

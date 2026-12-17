@@ -1,153 +1,288 @@
-import { format } from 'date-fns';
-import { useTests } from "../context/TestsContext";
-import { Link } from 'react-router-dom';
+import { format } from "date-fns";
+import { useTests } from "../context/TestsContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import { Link } from "react-router-dom";
+import PropTypes from "prop-types";
 
-function TestsIndex({ tests }) {
+// Importamos funciones de normalización
+import {
+  getMinnesotaScale,
+  getPurdueScale,
+  getStarsScale,
+  getWireGameScale,
+  getFingersScale,
+  getReactionScale,
+  getLumosityScale,
+  getVisualAcuityCategory,
+} from '../utils/normalization.js';
+
+function TestsIndex({ test }) {
   const { deleteTests } = useTests();
+  const { isAdmin, isConsultant, isEmployee } = useAuth();
 
-
+  const safeGet = (obj, path, defaultValue = "") =>
+    path.split(".").reduce((acc, part) => acc && acc[part], obj) ??
+    defaultValue;
 
   return (
-    <div className="bg-blueSena max-w-full w-full p-6 rounded-md overflow-auto mb-6">
-      <header>
-        <table className="w-full table-auto border-collapse">
-          <thead>
-            <tr className="bg-gray-700 text-white">
-              <th className="p-2">Fecha</th>
-              <th className="p-2">Documento</th>
-              <th className="p-2">Nombres</th>
-              <th className="p-2">Empresa</th>
-              <th className="p-2">Mano Dominante</th>
-              <th className="p-2">Tiempo de Colocación 1</th>
-              <th className="p-2">Tiempo de Colocación 2</th>
-              <th className="p-2">Total de Colocación</th>
-              <th className="p-2">Escala de Colocación</th>
-              <th className="p-2">Tiempo de Rotación 1</th>
-              <th className="p-2">Tiempo de Rotación 2</th>
-              <th className="p-2">Total de Rotación</th>
-              <th className="p-2">Escala de Rotación</th>
-              <th className="p-2">Tiempo de Desplazamiento 1</th>
-              <th className="p-2">Tiempo de Desplazamiento 2</th>
-              <th className="p-2">Total de Desplazamiento</th>
-              <th className="p-2">Escala de Desplazamiento</th>
-              <th className="p-2">Puque Mano Dominante</th>
-              <th className="p-2">Escala Mano Dominante</th>
-              <th className="p-2">Puque Mano No Dominante</th>
-              <th className="p-2">Escala Mano No Dominante</th>
-              <th className="p-2">Puque Ambas Manos</th>
-              <th className="p-2">Escala Ambas Manos</th>
-              <th className="p-2">Puque Ensamblar</th>
-              <th className="p-2">Escala Ensamblar</th>
-              <th className="p-2">Con distractor </th>
-              <th className="p-2">Escala con distractor</th>
-              <th className="p-2">Reacción 1</th>
-              <th className="p-2">Escala Reacción 1 </th>
-              <th className="p-2">Reacción 2</th>
-              <th className="p-2">Escala Reacción 2</th>
-              <th className="p-2">Tiempo de estrella</th>
-              <th className="p-2">Escala Estrella</th>
-              <th className="p-2">Errores Estrella</th>
-              <th className="p-2">Escala Errores Estrella</th>
-              <th className="p-2">Wire Game tiempo</th>
-              <th className="p-2">Wire Game errores</th>
-              <th className="p-2">Escala Wire Game</th>
-              <th className="p-2">Agudesa Visual Snellen</th>
-              <th className="p-2">Escala Agudesa Visual Snellen</th>
-              <th className="p-2">Dedos </th>
-              <th className="p-2">Escala de Dedos</th>
-              <th className="p-2">% De Vision Normal</th>
-              <th className="p-2">% De Portanopia</th>
-              <th className="p-2">% De Deuteranopia</th>
-              <th className="p-2">% Total De Daltonismo</th>
-              <th className="p-2">Tren</th>
-              <th className="p-2">Escala de Tren</th>
-              <th className="p-2">Memoria del Mar</th>
-              <th className="p-2">Escala Memoria del Mar</th>
-              <th className="p-2">Aves</th>
-              <th className="p-2">Escala Aves</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="text-slate-300">
-              <td className="p-2 border-t border-gray-600">{tests.date}</td>
-              <td className="p-2 border-t border-gray-600">{tests.docnumber}</td>
-              <td className="p-2 border-t border-gray-600">{tests.names}</td>
-              <td className="p-2 border-t border-gray-600">{tests.company}</td>
-              <td className="p-2 border-t border-gray-600">{tests.dominanthand}</td>
-              <td className="p-2 border-t border-gray-600">{tests.mineplacementtime1}</td>
-              <td className="p-2 border-t border-gray-600">{tests.mineplacementtime2}</td>
-              <td className="p-2 border-t border-gray-600">{tests.mineplacementtotal}</td>
-              <td className="p-2 border-t border-gray-600">{tests.mineplacementscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minerotationtime1}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minerotationtime2}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minerotationtotal}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minerotationscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minedisplacementtime1}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minedisplacementtime2}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minedisplacementtotal}</td>
-              <td className="p-2 border-t border-gray-600">{tests.minedisplacementscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.mineobservations}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdedominanthand}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdedominanthandscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdenodominanthand}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdenodominanthandscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdebothhands}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdebothhandsscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdeassemble}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdeassemblescale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.purdeobservations}</td>
-              <td className="p-2 border-t border-gray-600">{tests.activityjtest}</td>
-              <td className="p-2 border-t border-gray-600">{tests.activityjtestscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.activityjtestobservations}</td>
-              <td className="p-2 border-t border-gray-600">{tests.reaction1}</td>
-              <td className="p-2 border-t border-gray-600">{tests.startime}</td>
-              <td className="p-2 border-t border-gray-600">{tests.starTimeOne}</td>
-              <td className="p-2 border-t border-gray-600">{tests.startoucherrors}</td>
-              <td className="p-2 border-t border-gray-600">{tests.starTouchErrorsOne}</td>
-              <td className="p-2 border-t border-gray-600">{tests.wireGameTime}</td>
-              <td className="p-2 border-t border-gray-600">{tests.wireGameError}</td>
-              <td className="p-2 border-t border-gray-600">{tests.wireGameLevel}</td>
-              <td className="p-2 border-t border-gray-600">{tests.visualAcuity}</td>
-              <td className="p-2 border-t border-gray-600">{tests.visualAcuityLevel}</td>
-              <td className="p-2 border-t border-gray-600">{tests.reaction1scale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.reaction2}</td>
-              <td className="p-2 border-t border-gray-600">{tests.reaction2scale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.reactionobservations}</td>
-              <td className="p-2 border-t border-gray-600">{tests.fingers}</td>
-              <td className="p-2 border-t border-gray-600">{tests.fingersscale}</td>
-              <td className="p-2 border-t border-gray-600">{tests.fingersobservations}</td>
-              <td className="p-2 border-t border-gray-600">{tests.ishinormalvision}</td>
-              <td className="p-2 border-t border-gray-600">{tests.ishideuteranopia}</td>
-              <td className="p-2 border-t border-gray-600">{tests.ishiportanopia}</td>
-              <td className="p-2 border-t border-gray-600">{tests.ishidaltonism}</td>
-              <td className="p-2 border-t border-gray-600">{tests.ishiobservations}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div className="flex justify-end mt-4 gap-2">
-          <button
-            onClick={() => {
-              if (window.confirm("¿Estás seguro de que deseas eliminar este registro?")) {
-                deleteTests(tests._id);
-              }
-            }}
-            className="bg-red-500 text-white px-4 py-2 rounded-md"
-          >
-            Eliminar
-          </button>
-          <Link to={`/tests/${tests._id}`} className="bg-claroSena text-white px-4 py-2 rounded-md">
-            Editar
-          </Link>
-          <Link to={`/tests/${tests._id}/detail`} className="bg-blue-500 text-white px-4 py-2 rounded-md">
-            Empresa
-          </Link>
-          <button className="bg-blue-500 text-white px-4 py-2 rounded-md">
-            Empleado
-          </button>
+    <tr className="border-b border-gray-600">
+      {/* 1. Campos Generales */}
+      <td className="p-2 text-center">
+        {test.date ? format(new Date(test.date), "dd/MM/yyyy") : ""}
+      </td>
+      <td className="p-2 text-center">{safeGet(test, "docnumber")}</td>
+      <td className="p-2 text-center">{safeGet(test, "names")}</td>
+      <td className="p-2 text-center">{safeGet(test, "company.name")}</td>
+      <td className="p-2 text-center">{safeGet(test, "dominanthand")}</td>
+
+      {/* 2. Minnesota */}
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.placement.attempt1")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.placement.attempt2")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.placement.total")}
+      </td>
+      <td className="p-2 text-center">
+        {getMinnesotaScale(
+          safeGet(test, "minnesota.placement.total"),
+          "placement"
+        )}
+      </td>
+
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.rotation.attempt1")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.rotation.attempt2")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.rotation.total")}
+      </td>
+      <td className="p-2 text-center">
+        {getMinnesotaScale(
+          safeGet(test, "minnesota.rotation.total"),
+          "rotation"
+        )}
+      </td>
+
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.displacement.attempt1")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.displacement.attempt2")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "minnesota.displacement.total")}
+      </td>
+      <td className="p-2 text-center">
+        {getMinnesotaScale(
+          safeGet(test, "minnesota.displacement.total"),
+          "displacement"
+        )}
+      </td>
+
+      {/* 3. Purdue */}
+      <td className="p-2 text-center">
+        {safeGet(test, "purdue.dominantHand.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getPurdueScale(
+          safeGet(test, "purdue.dominantHand.value"),
+          "dominantHand"
+        )}
+      </td>
+
+      <td className="p-2 text-center">
+        {safeGet(test, "purdue.nonDominantHand.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getPurdueScale(
+          safeGet(test, "purdue.nonDominantHand.value"),
+          "nonDominantHand"
+        )}
+      </td>
+
+      <td className="p-2 text-center">
+        {safeGet(test, "purdue.bothHands.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getPurdueScale(safeGet(test, "purdue.bothHands.value"), "bothHands")}
+      </td>
+
+      <td className="p-2 text-center">
+        {safeGet(test, "purdue.assembly.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getPurdueScale(safeGet(test, "purdue.assembly.value"), "assembly")}
+      </td>
+
+      {/* 4. Estrellas */}
+      <td className="p-2 text-center">{safeGet(test, "stars.time.value")}</td>
+      <td className="p-2 text-center">
+        {getStarsScale(safeGet(test, "stars.time.value"), "time")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "stars.errorResults.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getStarsScale(
+          safeGet(test, "stars.errorResults.value"),
+          "errorResults"
+        )}
+      </td>
+
+      {/* 5. Juego de Cables */}
+      <td className="p-2 text-center">{safeGet(test, "wireGame.time")}</td>
+      <td className="p-2 text-center">
+        {safeGet(test, "wireGame.errorsCount")}
+      </td>
+      <td className="p-2 text-center">
+        {getWireGameScale(
+          safeGet(test, "wireGame.time"),
+          safeGet(test, "wireGame.errorsCount")
+        )}
+      </td>
+
+      {/* 6. Agudeza Visual */}
+      <td className="p-2 text-center">{safeGet(test, "visualAcuity.value")}</td>
+      <td className="p-2 text-center">
+        {getVisualAcuityCategory(safeGet(test, "visualAcuity.value"))}
+      </td>
+
+      {/* 7. Ishihara */}
+      <td className="p-2 text-center">
+        {safeGet(test, "ishihara.normalVision")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "ishihara.deuteranopia")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "ishihara.protanopia")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "ishihara.totalColorBlindness")}
+      </td>
+      <td className="p-2 text-center">
+        {typeof safeGet(test, "ishihara.totalAverage") === "number"
+          ? safeGet(test, "ishihara.totalAverage").toFixed(2)
+          : ""}
+      </td>
+
+      {/* 8. Reacción Periférica */}
+      <td className="p-2 text-center">{safeGet(test, "reaction.value")}</td>
+      <td className="p-2 text-center">
+        {getReactionScale(safeGet(test, "reaction.value"))}
+      </td>
+
+      {/* 9. Dedos */}
+      <td className="p-2 text-center">{safeGet(test, "fingers.time")}</td>
+      <td className="p-2 text-center">
+        {getFingersScale(safeGet(test, "fingers.time"))}
+      </td>
+
+      {/* 10. Juicio de Actividad */}
+      <td className="p-2 text-center">{safeGet(test, "activityJ.value")}</td>
+      <td className="p-2 text-center">{safeGet(test, "activityJ.scale")}</td>
+
+      {/* 11. Lumosity */}
+      <td className="p-2 text-center">
+        {safeGet(test, "lumosity.train.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getLumosityScale(safeGet(test, "lumosity.train.value"), "train")}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "lumosity.seaMemory.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getLumosityScale(
+          safeGet(test, "lumosity.seaMemory.value"),
+          "seaMemory"
+        )}
+      </td>
+      <td className="p-2 text-center">
+        {safeGet(test, "lumosity.birds.value")}
+      </td>
+      <td className="p-2 text-center">
+        {getLumosityScale(safeGet(test, "lumosity.birds.value"), "birds")}
+      </td>
+      <td className="p-2 text-center">
+        {typeof safeGet(test, "lumosity.totalAverage") === "number"
+          ? safeGet(test, "lumosity.totalAverage").toFixed(2)
+          : ""}
+      </td>
+
+      {/* Acciones */}
+      <td className="p-2 text-center">
+        {" "}
+        <div className="flex justify-center items-center gap-2">
+          {" "}
+          {/* Solo Admin ve todos */}
+          {isAdmin() && (
+            <>
+              <button
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "¿Estás seguro de que deseas eliminar este registro?"
+                    )
+                  ) {
+                    deleteTests(test._id);
+                  }
+                }}
+                className="bg-red-500 text-white px-2 py-1 rounded-md text-xs"
+              >
+                Eliminar
+              </button>
+              <Link
+                to={`/tests/${test._id}`}
+                className="bg-claroSena text-white px-2 py-1 rounded-md text-xs"
+              >
+                Editar
+              </Link>
+              <Link
+                to={`/tests/${test._id}/detailEmpresa`}
+                className="bg-blue-500 text-white px-2 py-1 rounded-md text-xs"
+              >
+                Empresa
+              </Link>
+              <Link
+                to={`/tests/${test._id}/detailEmpleado`}
+                className="bg-emerald-500 hover:bg-emerald-600 text-white px-2 py-1 rounded-md text-xs"
+              >
+                Empleado
+              </Link>
+            </>
+          )}
+          {/* ConsultorEmpresa solo ve Empresa */}
+          {isConsultant() && (
+            <Link
+              to={`/tests/${test._id}/detailEmpresa`}
+              className="bg-blue-500 text-white px-2 py-1 rounded-md text-xs"
+            >
+              Empresa
+            </Link>
+          )}
+          {/* Empleado solo ve Empleado */}
+          {isEmployee() && (
+            <Link
+              to={`/tests/${test._id}/detailEmpleado`}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-2 py-1 rounded-md text-xs"
+            >
+              Empleado
+            </Link>
+          )}
         </div>
-      </header>
-    </div>
+      </td>
+    </tr>
   );
 }
+
+TestsIndex.propTypes = {
+  test: PropTypes.object.isRequired,
+};
 
 export default TestsIndex;
