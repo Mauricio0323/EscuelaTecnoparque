@@ -19,7 +19,8 @@ import TestsFormPage from "./pages/pruebas/TestsFormPage";
 import EditTestPage from "./pages/pruebas/EditTestPage";
 import EditPeoplePage from "./pages/empleados/EditPeoplePage";
 import TestsPage from "./pages/pruebas/TestsPage";
-import TestDetailPage from "./pages/pruebas/TestDetailPage";
+import TestEmpresa from "./pages/empresas/TextEmpresa";
+import TestEmpleado from "./pages/empleados/TextEmpleado";
 import GraficaPowerBi from "./pages/Excel_Graficos/GraficoPowerBi";
 
 // Nuevas páginas del sistema mejorado
@@ -188,7 +189,7 @@ function App() {
                     path="/tests/:id/detailEmpresa"
                     element={
                       <RoleRoute allowedRoles={["admin", "consultorEmpresa"]}>
-                        <TestDetailPage />
+                        <TestEmpresa />
                       </RoleRoute>
                     }
                   />
@@ -198,7 +199,7 @@ function App() {
                       <RoleRoute
                         allowedRoles={["admin", "consultorEmpresa", "empleado"]}
                       >
-                        <TestDetailPage />
+                        <TestEmpleado />
                       </RoleRoute>
                     }
                   />

@@ -64,7 +64,20 @@ El arranque nunca cambia la contraseña ni el rol de un usuario existente. Si ya
 
 Si ya existía `admin@local.test` con otra contraseña, debes usar esa contraseña o configurar otro correo inicial. Si no quieres crear una cuenta inicial, deja vacíos `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD`.
 
-La creación manual de empleados continúa usando el documento como contraseña inicial. Los respaldos de datos no se importan automáticamente. El script `Back/src/libs/seed.js` reemplaza el catálogo de profesiones y no forma parte del arranque.
+La creación manual de empleados continúa usando el documento como contraseña inicial. Los respaldos de datos no se importan automáticamente.
+
+## Cargar el catálogo de profesiones
+
+Carga este catálogo para que los reportes de evaluación puedan mostrar profesiones recomendadas. Con MongoDB activo y el backend preparado mediante `npm run dev`, abre otra terminal en la raíz del proyecto y ejecuta lo siguiente.
+
+```powershell
+cd Back
+node src/libs/seed.js
+```
+
+Si ya estás en `Back`, ejecuta solo `node src/libs/seed.js`. La carga termina con el mensaje `Datos de profesiones insertados exitosamente.`
+
+**Importante.** El comando reemplaza todas las profesiones del catálogo en la base configurada en `Back/.env`. Úsalo para inicializar un catálogo vacío.
 
 ## Problemas frecuentes
 
